@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SENTINEL — Global Intelligence Monitor</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <link rel="stylesheet" href="style.css?v=2"/>
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════ TOP BAR -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="logo">
+        <span class="logo-icon">◈</span>
+        <span class="logo-text">SENTINEL</span>
+        <span class="logo-sub">GLOBAL MONITOR</span>
+      </div>
+    </div>
+
+    <div class="topbar-center">
+      <div class="search-bar" id="searchBar">
+        <span class="search-icon">⌕</span>
+        <input type="text" placeholder="Buscar país, evento, región..." id="searchInput"/>
+        <kbd>K</kbd>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <div class="live-indicator">
+        <span class="live-dot"></span>
+        <span>LIVE</span>
+      </div>
+      <div class="time-display" id="timeDisplay">--:-- UTC</div>
+      <button class="alert-btn" id="alertBtn" onclick="toggleAlertPanel()">
+        <span class="alert-icon">⚠</span>
+        <span class="alert-badge">7</span>
+      </button>
+      <button class="icon-btn" title="Configuración" onclick="toggleSettings()">⚙</button>
+      <button class="icon-btn" title="Pantalla completa" onclick="toggleFullscreen()">⛶</button>
+    </div>
+  </header>
+
+  <!-- ═══════════════════════════════════════════ SIDEBAR IZQUIERDO -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-tabs">
+
+      <!-- Tab: INTELIGENCIA -->
+      <div class="tab-item active" data-tab="intel" onclick="selectTab('intel')">
+        <div class="tab-icon">🎯</div>
+        <div class="tab-label">INTEL.</div>
+      </div>
+      <!-- Tab: MILITAR -->
+      <div class="tab-item" data-tab="military" onclick="selectTab('military')">
+        <div class="tab-icon">⚔</div>
+        <div class="tab-label">MILITAR</div>
+      </div>
+      <!-- Tab: MARITIMO -->
+      <div class="tab-item" data-tab="maritime" onclick="selectTab('maritime')">
+        <div class="tab-icon">⚓</div>
+        <div class="tab-label">MARÍTIMO</div>
+      </div>
+      <!-- Tab: NUCLEAR -->
+      <div class="tab-item" data-tab="nuclear" onclick="selectTab('nuclear')">
+        <div class="tab-icon">☢</div>
+        <div class="tab-label">NUCLEAR</div>
+      </div>
+      <!-- Tab: ECONOMICO -->
+      <div class="tab-item" data-tab="economic" onclick="selectTab('economic')">
+        <div class="tab-icon">📊</div>
+        <div class="tab-label">ECONOM.</div>
+      </div>
+      <!-- Tab: NATURAL -->
+      <div class="tab-item" data-tab="natural" onclick="selectTab('natural')">
+        <div class="tab-icon">🌪</div>
+        <div class="tab-label">NATURAL</div>
+      </div>
+      <!-- Tab: NOTICIAS -->
+      <div class="tab-item" data-tab="feed" onclick="selectTab('feed')">
+        <div class="tab-icon">📡</div>
+        <div class="tab-label">NOTIC.</div>
+      </div>
+      <!-- Tab: INESTABILIDAD -->
+      <div class="tab-item" data-tab="instability-country" onclick="selectTab('instability-country')">
+        <div class="tab-icon">🌡</div>
+        <div class="tab-label">INESTAB.</div>
+      </div>
+      <!-- Tab: POSTURA ESTRATÉGICA -->
+      <div class="tab-item" data-tab="strategic" onclick="selectTab('strategic')">
+        <div class="tab-icon">♟</div>
+        <div class="tab-label">POSTURA</div>
+      </div>
+      <!-- Tab: INTELIGENCIA EN VIVO -->
+      <div class="tab-item" data-tab="live-intel" onclick="selectTab('live-intel')">
+        <div class="tab-icon">👁</div>
+        <div class="tab-label">I.VIVO</div>
+      </div>
+      <!-- Tab: ESCALABILIDAD -->
+      <div class="tab-item" data-tab="escalation" onclick="selectTab('escalation')">
+        <div class="tab-icon">📈</div>
+        <div class="tab-label">ESCAL.</div>
+      </div>
+      <!-- Tab: CADENA SUMINISTROS -->
+      <div class="tab-item" data-tab="supply" onclick="selectTab('supply')">
+        <div class="tab-icon">🔗</div>
+        <div class="tab-label">CADENA</div>
+      </div>
+      <!-- Tab: CÁMARAS -->
+      <div class="tab-item" data-tab="cameras" onclick="selectTab('cameras')">
+        <div class="tab-icon">📷</div>
+        <div class="tab-label">CÁMARAS</div>
+      </div>
+
+      <div class="tab-spacer"></div>
+
+      <!-- Collapse toggle -->
+      <div class="tab-item collapse-btn" onclick="toggleSidebar()" title="Colapsar panel">
+        <div class="tab-icon" id="collapseIcon">◀</div>
+        <div class="tab-label">CERRAR</div>
+      </div>
+    </div>
+
+    <!-- Panel de contenido del tab activo -->
+    <div class="sidebar-panel" id="sidebarPanel">
+
+      <!-- INTEL PANEL -->
+      <div class="panel-content active" id="panel-intel">
+        <div class="panel-header">
+          <span class="panel-title">INTELIGENCIA</span>
+          <span class="panel-count">3 activas</span>
+        </div>
+        <div class="layer-group">
+          <div class="layer-group-title">CONFLICTOS</div>
+          <div class="layer-item on" onclick="toggleLayer(this, 'conflicts')">
+            <div class="layer-dot" style="background:#ff2d55"></div>
+            <span>Conflictos Activos</span>
+            <div class="layer-toggle on"></div>
+          </div>
+          <div class="layer-item on" onclick="toggleLayer(this, 'hotspots')">
+            <div class="layer-dot" style="background:#ff6b35"></div>
+            <span>Zonas Calientes</span>
+            <div class="layer-toggle on"></div>
+          </div>
+        </div>
+        <div class="layer-group">
+          <div class="layer-group-title">GEOPOLÍTICA</div>
+          <div class="layer-item" onclick="toggleLayer(this, 'sanctions')">
+            <div class="layer-dot" style="background:#ffd60a"></div>
+            <span>Sanciones</span>
+            <div class="layer-toggle"></div>
+          </div>
+          <div class="layer-item" onclick="toggleLayer(this, 'borders')">
+            <div class="layer-dot" style="background:#00d4ff"></div>
+            <span>Fronteras Disputadas</span>
+            <div class="layer-toggle"></div>
+          </div>
+          <div class="layer-item" onclick="toggleLayer(this, 'instability')">
+            <div class="layer-dot" style="background:#bf5af2"></div>
+            <span>Índice Inestabilidad</span>
+            <div class="layer-toggle"></div>
+          </div>
+        </div>
+        <div class="intel-summary">
+          <div class="summary-title">RESUMEN HOY</div>
+          <div class="summary-stat">
+            <span class="stat-val red">23</span>
+            <span class="stat-label">Incidentes activos</span>
+          </div>
+          <div class="summary-stat">
+            <span class="stat-val orange">8</span>
+            <span class="stat-label">Alertas nuevas</span>
+          </div>
+          <div class="summary-stat">
+            <span class="stat-val cyan">147</span>
+            <span class="stat-label">Eventos 7 días</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- MILITAR PANEL -->
+      <div class="panel-content" id="panel-military">
+        <div class="panel-header">
+          <span class="panel-title">MILITAR</span>
+          <span class="panel-count">0 activas</span>
+        </div>
+        <div class="layer-group">
+          <div class="layer-group-title">INSTALACIONES</div>
+          <div class="layer-item" onclick="toggleLayer(this, 'bases')">
+            <div class="layer-dot" style="background:#00d4ff"></div>
+            <span>Bases Militares</span>
+            <div class="layer-toggle"></div>
+          </div>
+          <div class="layer-item" onclick="toggleLayer(this, 'airfields')">
+            <div class="layer-dot" style="background:#30d158"></div>
+            <span>Aeródromos Mil.</span>
+            <div class="layer-toggle"></div>
+          </div>
+        </div>
+        <div class="layer-group">
+          <div class="layer-group-title">MOVIMIENTOS</div>
+          <div class="layer-item" onclick="toggleLayer(this, 'flights')">
+            <div class="layer-dot" style="background:#ffd60a"></div>
+            <span>Vuelos en tiempo real</span>
+            <div class="layer-toggle"></div>
+          </div>
+          <div class="layer-item" onclick="toggleLayer(this, 'exercises')">
+            <div class="layer-dot" style="background:#ff6b35"></div>
+            <span>Ejercicios / NOTAM</span>
+            <div class="layer-toggle"></div>
+          </div>
+        </div>
+        <div class="live-data-box" id="flightsBox">
+          <div class="live-data-title">⟳ VUELOS ACTIVOS — OpenSky</div>
+          <div class="live-data-list" id="flightsList">
+            <div class="live-data-loading">Cargando datos OpenSky...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MARITIMO PANEL -->
+      <div class="panel-content" id="panel-maritime">
+        <div class="panel-header">
+          <span class="panel-title">MARÍTIMO</span>
+          <span class="panel-count">0 activas</span>
+        </div>
+        <div class="layer-group">
+          <div class="layer-group-title">TRÁFICO</div>
+          <div class="layer-item" onclick="toggleLayer(this, 'vessels')">
+            <div class="layer-dot" style="background:#00d4ff"></div>
+            <span>Buques AIS</span>
+            <div class="layer-toggle"></div>
+          </div>
+          <div class="layer-item" onclick="toggleLayer(this, 'dark')">
+            <div class="layer-dot" style="background:#ff2d55"></div>
+            <span>Buques Oscuros</span>
+            <div class="layer-toggle"></div>
+          </div>
+          <div class="layer-item" onclick="toggleLayer(this, 'waterways')">
+            <div class="layer-dot" style="background:#30d158"></div>
+            <span>Rutas Marítimas</span>
+            <div class="layer-toggle"></div>
+          </div>
+        </div>
+        <div class="layer-group">
+          <div class="layer-group-title">PUERTOS</div>
+          <div class="layer-item" onclick="toggleLayer(this, 'ports')">
+            <div class="layer-dot" style="background:#ffd60a"></div>
+            <span>Puertos Estratégicos</span>
+            <div class="layer-toggle"></div>
+          </div>
+          <div class="layer-item" onclick="toggleLayer(this, 'chokepoints')">
+            <div class="layer-dot" style="background:#ff6b35"></div>
+            <span>Puntos de Estrangulamiento</span>
+            <div class="layer-toggle"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- NUCLEAR PANEL -->
+      <div class="panel-content" id="panel-nuclear">
+        <div class="panel-header">
+          <span class="panel-title">NUCLEAR</span>
+          <span class="panel-count">0 activas</span>
+        </div>
+        <div class="layer-group">
+          <div class="layer-group-title">INSTALACIONES</div>
+          <div class="layer-item" onclick="toggleLayer(this, 'reactors')">
+            <div class="layer-dot" style="background:#30d158"></div>
+            <span>Reactores Civiles</span>
+            <div class="layer-toggle"></div>
+          </div>
+          <div class="layer-item" onclick="toggleLayer(this, 'weapons')">
+            <div class="layer-dot" style="background:#ff2d55"></div>
+            <span>Arsenales Nucleares</span>
+            <div class="layer-toggle"></div>
+          </div>
+          <div class="layer-item" onclick="toggleLayer(this, 'testing')">
+            <div class="layer-dot" style="background:#bf5af2"></div>
+            <span>Sitios de Prueba</span>
+            <div class="layer-toggle"></div>
+          </div>
+        </div>
+        <div class="nuclear-warning">
+          <span class="nuke-icon">☢</span>
+          <span>9 países con capacidad nuclear confirmada</span>
+        </div>
+      </div>
+
+      <!-- ECONOMICO PANEL -->
+      <div class="panel-content" id="panel-economic">
+        <div class="panel-header">
+          <span class="panel-title">ECONÓMICO</span>
+          <span class="panel-count">0 activas</span>
+        </div>
+        <div class="layer-group">
+          <div class="layer-group-title">RESTRICCIONES</div>
+          <div class="layer-item" onclick="toggleLayer(this, 'sanction-map')">
+            <div class="layer-dot" style="background:#ffd60a"></div>
+            <span>Países Sancionados</span>
+            <div class="layer-toggle"></div>
+          </div>
+          <div class="layer-item" onclick="toggleLayer(this, 'embargos')">
+            <div class="layer-dot" style="background:#ff6b35"></div>
+            <span>Embargos</span>
+            <div class="layer-toggle"></div>
+          </div>
+        </div>
+        <div class="layer-group">
+          <div class="layer-group-title">MERCADOS</div>
+          <div class="layer-item" onclick="toggleLayer(this, 'energy')">
+            <div class="layer-dot" style="background:#00d4ff"></div>
+            <span>Flujos Energéticos</span>
+            <div class="layer-toggle"></div>
+          </div>
+          <div class="layer-item" onclick="toggleLayer(this, 'trade')">
+            <div class="layer-dot" style="background:#30d158"></div>
+            <span>Rutas Comerciales</span>
+            <div class="layer-toggle"></div>
+          </div>
+        </div>
+        <div class="market-ticker">
+          <div class="ticker-row"><span>OIL WTI</span><span class="up">$84.20 ▲</span></div>
+          <div class="ticker-row"><span>GOLD</span><span class="up">$2,341 ▲</span></div>
+          <div class="ticker-row"><span>EUR/USD</span><span class="down">1.082 ▼</span></div>
+          <div class="ticker-row"><span>GAS NAT.</span><span class="up">$2.85 ▲</span></div>
+          <div class="ticker-row"><span>TRIGO</span><span class="up">$5.42 ▲</span></div>
+        </div>
+
+        <div class="layer-group" style="margin-top:8px">
+          <div class="layer-group-title">RIESGO FINANCIERO POR PAÍS</div>
+          <div class="fin-risk-list" id="financialRiskList">
+            <div class="live-data-loading">Cargando índices...</div>
+          </div>
+        </div>
+
+        <div class="layer-group" style="margin-top:8px">
+          <div class="layer-group-title">CONFLICTO → IMPACTO MERCADO</div>
+          <div class="conflict-market-list" id="conflictMarketList">
+            <div class="live-data-loading">Cargando correlaciones...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- NATURAL PANEL -->
+      <div class="panel-content" id="panel-natural">
+        <div class="panel-header">
+          <span class="panel-title">NATURAL</span>
+          <span class="panel-count">0 activas</span>
+        </div>
+        <div class="layer-group">
+          <div class="layer-group-title">METEOROLOGÍA</div>
+          <div class="layer-item" onclick="toggleLayer(this, 'weather')">
+            <div class="layer-dot" style="background:#00d4ff"></div>
+            <span>Clima Global</span>
+            <div class="layer-toggle"></div>
+          </div>
+          <div class="layer-item" onclick="toggleLayer(this, 'storms')">
+            <div class="layer-dot" style="background:#bf5af2"></div>
+            <span>Tormentas / Huracanes</span>
+            <div class="layer-toggle"></div>
+          </div>
+        </div>
+        <div class="layer-group">
+          <div class="layer-group-title">DESASTRES</div>
+          <div class="layer-item" onclick="toggleLayer(this, 'earthquakes')">
+            <div class="layer-dot" style="background:#ff6b35"></div>
+            <span>Sismos en vivo (USGS)</span>
+            <div class="layer-toggle"></div>
+          </div>
+          <div class="layer-item" onclick="toggleLayer(this, 'floods')">
+            <div class="layer-dot" style="background:#30d158"></div>
+            <span>Inundaciones</span>
+            <div class="layer-toggle"></div>
+          </div>
+          <div class="layer-item" onclick="toggleLayer(this, 'fires')">
+            <div class="layer-dot" style="background:#ff2d55"></div>
+            <span>Incendios (NASA FIRMS)</span>
+            <div class="layer-toggle"></div>
+          </div>
+        </div>
+        <div class="live-data-box" id="earthquakeBox">
+          <div class="live-data-title">⟳ SISMOS RECIENTES — USGS</div>
+          <div class="live-data-list" id="earthquakeList">
+            <div class="live-data-loading">Cargando datos USGS...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- NOTICIAS PANEL -->
+      <div class="panel-content" id="panel-feed">
+        <div class="panel-header">
+          <span class="panel-title">NOTICIAS</span>
+          <span class="panel-count live-blink">● EN VIVO</span>
+        </div>
+        <div class="feed-filters">
+          <button class="feed-filter active" data-filter="all">Todo</button>
+          <button class="feed-filter" data-filter="conflict">Conflicto</button>
+          <button class="feed-filter" data-filter="political">Político</button>
+          <button class="feed-filter" data-filter="natural">Natural</button>
+        </div>
+        <div class="feed-list" id="feedList">
+          <div class="live-data-loading">Cargando noticias...</div>
+        </div>
+        <div class="briefing-box">
+          <div class="briefing-title">◈ ANÁLISIS IA DEL DÍA</div>
+          <div class="briefing-text" id="briefingText">Presiona el botón para generar un resumen inteligente de los eventos más críticos del día.</div>
+          <button class="ai-btn" id="briefingBtn" onclick="getDailyBriefing()">
+            <span>◈</span> Generar Resumen del Día
+          </button>
+        </div>
+      </div>
+
+      <!-- INESTABILIDAD PAÍS PANEL -->
+      <div class="panel-content" id="panel-instability-country">
+        <div class="panel-header">
+          <span class="panel-title">INESTABILIDAD PAÍS</span>
+          <span class="panel-count">14 críticos</span>
+        </div>
+        <div class="instab-search">
+          <input type="text" placeholder="Buscar país..." id="instabSearch" oninput="filterInstability(this.value)"/>
+        </div>
+        <div class="instab-legend">
+          <span class="instab-dot" style="background:var(--red)"></span><span>Crítico</span>
+          <span class="instab-dot" style="background:var(--orange)"></span><span>Alto</span>
+          <span class="instab-dot" style="background:var(--yellow)"></span><span>Medio</span>
+          <span class="instab-dot" style="background:var(--green)"></span><span>Bajo</span>
+        </div>
+        <div class="instab-list" id="instabList">
+          <!-- Generado por JS -->
+        </div>
+        <div class="instab-indices">
+          <div class="instab-idx-title">ÍNDICES GLOBALES</div>
+          <div class="instab-idx-row"><span>Estados Frágiles (FSI)</span><a href="https://fragilestatesindex.org" target="_blank" class="idx-link">Ver ranking →</a></div>
+          <div class="instab-idx-row"><span>Democracia (EIU)</span><a href="https://www.eiu.com/n/campaigns/democracy-index-2023" target="_blank" class="idx-link">Ver ranking →</a></div>
+          <div class="instab-idx-row"><span>Paz Global (GPI)</span><a href="https://www.visionofhumanity.org/maps" target="_blank" class="idx-link">Ver ranking →</a></div>
+        </div>
+      </div>
+
+      <!-- POSTURA ESTRATÉGICA PANEL -->
+      <div class="panel-content" id="panel-strategic">
+        <div class="panel-header">
+          <span class="panel-title">POSTURA ESTRATÉGICA</span>
+          <span class="panel-count">3 bloques</span>
+        </div>
+        <div class="layer-group">
+          <div class="layer-group-title">ALIANZAS MILITARES</div>
+          <div class="layer-item" onclick="toggleLayer(this,'nato')">
+            <div class="layer-dot" style="background:#00d4ff"></div>
+            <span>OTAN — 32 miembros</span>
+            <div class="layer-toggle"></div>
+          </div>
+          <div class="layer-item" onclick="toggleLayer(this,'csto')">
+            <div class="layer-dot" style="background:#ff2d55"></div>
+            <span>OTSC — 6 miembros</span>
+            <div class="layer-toggle"></div>
+          </div>
+          <div class="layer-item" onclick="toggleLayer(this,'sco')">
+            <div class="layer-dot" style="background:#ffd60a"></div>
+            <span>OCS — 9 miembros</span>
+            <div class="layer-toggle"></div>
+          </div>
+          <div class="layer-item" onclick="toggleLayer(this,'aukus')">
+            <div class="layer-dot" style="background:#30d158"></div>
+            <span>AUKUS / QUAD</span>
+            <div class="layer-toggle"></div>
+          </div>
+        </div>
+        <div class="layer-group">
+          <div class="layer-group-title">CAPACIDADES ESTRATÉGICAS</div>
+          <div class="layer-item" onclick="toggleLayer(this,'icbm')">
+            <div class="layer-dot" style="background:#bf5af2"></div>
+            <span>Misiles ICBM</span>
+            <div class="layer-toggle"></div>
+          </div>
+          <div class="layer-item" onclick="toggleLayer(this,'naval-power')">
+            <div class="layer-dot" style="background:#00d4ff"></div>
+            <span>Flota de alta mar</span>
+            <div class="layer-toggle"></div>
+          </div>
+          <div class="layer-item" onclick="toggleLayer(this,'airpower')">
+            <div class="layer-dot" style="background:#ffd60a"></div>
+            <span>Poder aéreo estratégico</span>
+            <div class="layer-toggle"></div>
+          </div>
+        </div>
+        <div class="strategic-balance">
+          <div class="balance-title">BALANCE DE PODER GLOBAL</div>
+          <div class="balance-bar-row">
+            <span class="balance-label">EE.UU.</span>
+            <div class="balance-bar"><div class="balance-fill" style="width:95%;background:#00d4ff"></div></div>
+            <span class="balance-val cyan">95</span>
+          </div>
+          <div class="balance-bar-row">
+            <span class="balance-label">China</span>
+            <div class="balance-bar"><div class="balance-fill" style="width:78%;background:#ffd60a"></div></div>
+            <span class="balance-val yellow">78</span>
+          </div>
+          <div class="balance-bar-row">
+            <span class="balance-label">Rusia</span>
+            <div class="balance-bar"><div class="balance-fill" style="width:65%;background:#ff6b35"></div></div>
+            <span class="balance-val orange">65</span>
+          </div>
+          <div class="balance-bar-row">
+            <span class="balance-label">OTAN</span>
+            <div class="balance-bar"><div class="balance-fill" style="width:88%;background:#30d158"></div></div>
+            <span class="balance-val green">88</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- INTELIGENCIA EN VIVO PANEL -->
+      <div class="panel-content" id="panel-live-intel">
+        <div class="panel-header">
+          <span class="panel-title">INTELIGENCIA EN VIVO</span>
+          <span class="panel-count live-blink">● ACTIVO</span>
+        </div>
+        <div class="live-intel-tabs">
+          <button class="li-tab active" data-litab="military" onclick="switchLiveIntelTab('military',this)">⚔ MILITAR</button>
+          <button class="li-tab" data-litab="cyber" onclick="switchLiveIntelTab('cyber',this)">💻 CIBER</button>
+        </div>
+
+        <!-- Sub-panel: Actividades Militares -->
+        <div class="li-panel active" id="li-military">
+          <div class="li-status-row">
+            <div class="li-stat-box red"><div class="li-stat-num">14</div><div class="li-stat-lbl">Operaciones Activas</div></div>
+            <div class="li-stat-box orange"><div class="li-stat-num">6</div><div class="li-stat-lbl">Ejercicios</div></div>
+            <div class="li-stat-box cyan"><div class="li-stat-num">3</div><div class="li-stat-lbl">Alertas NOTAM</div></div>
+          </div>
+          <div class="li-event-list" id="militaryEventList">
+            <div class="li-event critical">
+              <div class="li-event-dot"></div>
+              <div class="li-event-body">
+                <div class="li-event-title">Operación terrestre activa — Ucrania</div>
+                <div class="li-event-meta">Actualizado hace 4 min · Kharkiv Oblast</div>
+              </div>
+              <span class="li-event-badge red">CRÍTICO</span>
+            </div>
+            <div class="li-event high">
+              <div class="li-event-dot"></div>
+              <div class="li-event-body">
+                <div class="li-event-title">Ejercicios navales — Estrecho de Taiwán</div>
+                <div class="li-event-meta">Actualizado hace 12 min · PLAN</div>
+              </div>
+              <span class="li-event-badge orange">ALTO</span>
+            </div>
+            <div class="li-event high">
+              <div class="li-event-dot"></div>
+              <div class="li-event-body">
+                <div class="li-event-title">Movimiento blindados — Frontera Bielorrusia</div>
+                <div class="li-event-meta">Actualizado hace 28 min · satélite Sentinel-2</div>
+              </div>
+              <span class="li-event-badge orange">ALTO</span>
+            </div>
+            <div class="li-event medium">
+              <div class="li-event-dot"></div>
+              <div class="li-event-body">
+                <div class="li-event-title">Patrulla naval — Mar del Sur de China</div>
+                <div class="li-event-meta">Actualizado hace 45 min · AIS</div>
+              </div>
+              <span class="li-event-badge yellow">MEDIO</span>
+            </div>
+            <div class="li-event medium">
+              <div class="li-event-dot"></div>
+              <div class="li-event-body">
+                <div class="li-event-title">Vuelo reconocimiento — Mar Negro</div>
+                <div class="li-event-meta">Actualizado hace 1h · ADS-B</div>
+              </div>
+              <span class="li-event-badge yellow">MEDIO</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sub-panel: Amenazas Cibernéticas -->
+        <div class="li-panel" id="li-cyber">
+          <div class="li-status-row">
+            <div class="li-stat-box red"><div class="li-stat-num">38</div><div class="li-stat-lbl">Ataques Activos</div></div>
+            <div class="li-stat-box orange"><div class="li-stat-num">12</div><div class="li-stat-lbl">APT Detectados</div></div>
+            <div class="li-stat-box purple"><div class="li-stat-num">5</div><div class="li-stat-lbl">Infra Crítica</div></div>
+          </div>
+          <div class="cyber-map-label">ORIGEN DE ATAQUES — Últimas 24h</div>
+          <div class="cyber-sources">
+            <div class="cyber-src-row"><span class="cyber-flag">🇨🇳</span><span class="cyber-country">China (APT41, APT10)</span><div class="cyber-bar"><div style="width:82%;background:var(--red)"></div></div><span class="cyber-pct red">82%</span></div>
+            <div class="cyber-src-row"><span class="cyber-flag">🇷🇺</span><span class="cyber-country">Rusia (Fancy Bear)</span><div class="cyber-bar"><div style="width:68%;background:var(--orange)"></div></div><span class="cyber-pct orange">68%</span></div>
+            <div class="cyber-src-row"><span class="cyber-flag">🇰🇵</span><span class="cyber-country">Corea del Norte (Lazarus)</span><div class="cyber-bar"><div style="width:44%;background:var(--yellow)"></div></div><span class="cyber-pct yellow">44%</span></div>
+            <div class="cyber-src-row"><span class="cyber-flag">🇮🇷</span><span class="cyber-country">Irán (Charming Kitten)</span><div class="cyber-bar"><div style="width:31%;background:var(--purple)"></div></div><span class="cyber-pct purple">31%</span></div>
+          </div>
+          <div class="cyber-targets-title">SECTORES OBJETIVO</div>
+          <div class="cyber-targets">
+            <div class="cyber-tgt red">🏛 Gobierno</div>
+            <div class="cyber-tgt orange">⚡ Energía</div>
+            <div class="cyber-tgt yellow">🏦 Finanzas</div>
+            <div class="cyber-tgt cyan">📡 Telecomunicaciones</div>
+            <div class="cyber-tgt purple">🏥 Salud</div>
+          </div>
+          <a href="https://cybermap.kaspersky.com/" target="_blank" class="cyber-live-link">→ Ver mapa ciberataques en vivo (Kaspersky)</a>
+          <a href="https://www.fireeye.com/cyber-map/threat-map.html" target="_blank" class="cyber-live-link">→ FireEye Threat Map</a>
+        </div>
+      </div>
+
+      <!-- ESCALABILIDAD DE CONFLICTOS PANEL -->
+      <div class="panel-content" id="panel-escalation">
+        <div class="panel-header">
+          <span class="panel-title">ESCALABILIDAD</span>
+          <span class="panel-count">5 en ascenso</span>
+        </div>
+        <div class="escal-subtitle">ÍNDICE DE ESCALACIÓN — Escala 1-10</div>
+        <div class="escal-list" id="escalList">
+          <!-- Generado por JS -->
+        </div>
+        <div class="escal-factors">
+          <div class="escal-factor-title">FACTORES DE RIESGO GLOBAL</div>
+          <div class="escal-factor-item"><span class="factor-icon red">▲</span><span>Proliferación nuclear activa</span></div>
+          <div class="escal-factor-item"><span class="factor-icon orange">▲</span><span>Tensión OTAN-Rusia elevada</span></div>
+          <div class="escal-factor-item"><span class="factor-icon orange">▲</span><span>Ejercicios militares simultáneos</span></div>
+          <div class="escal-factor-item"><span class="factor-icon yellow">—</span><span>Diplomacia paralizada en Gaza</span></div>
+          <div class="escal-factor-item"><span class="factor-icon yellow">—</span><span>Sanciones económicas activas</span></div>
+          <div class="escal-factor-item"><span class="factor-icon green">▼</span><span>Diálogo ASEAN en curso</span></div>
+        </div>
+        <div class="escal-doomsday">
+          <div class="doomsday-title">⏱ RELOJ DEL JUICIO FINAL</div>
+          <div class="doomsday-clock">90 seg a medianoche</div>
+          <div class="doomsday-src">Fuente: Bulletin of Atomic Scientists · Ene 2023</div>
+        </div>
+      </div>
+
+      <!-- CADENA DE SUMINISTROS PANEL -->
+      <div class="panel-content" id="panel-supply">
+        <div class="panel-header">
+          <span class="panel-title">CADENA SUMINISTROS</span>
+          <span class="panel-count">8 disrupciones</span>
+        </div>
+        <div class="layer-group">
+          <div class="layer-group-title">RUTAS MARÍTIMAS CRÍTICAS</div>
+          <div class="layer-item" onclick="toggleLayer(this,'suez')">
+            <div class="layer-dot" style="background:#ffd60a"></div>
+            <span>Canal de Suez</span>
+            <div class="layer-toggle"></div>
+          </div>
+          <div class="layer-item" onclick="toggleLayer(this,'hormuz')">
+            <div class="layer-dot" style="background:#ff2d55"></div>
+            <span>Estrecho de Ormuz</span>
+            <div class="layer-toggle"></div>
+          </div>
+          <div class="layer-item" onclick="toggleLayer(this,'malacca')">
+            <div class="layer-dot" style="background:#ff6b35"></div>
+            <span>Estrecho de Malaca</span>
+            <div class="layer-toggle"></div>
+          </div>
+          <div class="layer-item" onclick="toggleLayer(this,'bab')">
+            <div class="layer-dot" style="background:#bf5af2"></div>
+            <span>Bab el-Mandeb (Yemen)</span>
+            <div class="layer-toggle"></div>
+          </div>
+          <div class="layer-item" onclick="toggleLayer(this,'panama-c')">
+            <div class="layer-dot" style="background:#00d4ff"></div>
+            <span>Canal de Panamá</span>
+            <div class="layer-toggle"></div>
+          </div>
+        </div>
+        <div class="supply-disruptions">
+          <div class="supply-dis-title">DISRUPCIONES ACTIVAS</div>
+          <div class="supply-dis-item critical">
+            <span class="sup-flag">🚢</span>
+            <div>
+              <div class="sup-name">Mar Rojo — Ataques Hutíes</div>
+              <div class="sup-detail">+40% fletes. Desvíos por El Cabo</div>
+            </div>
+            <span class="sup-badge red">CRÍTICO</span>
+          </div>
+          <div class="supply-dis-item high">
+            <span class="sup-flag">⛽</span>
+            <div>
+              <div class="sup-name">Ormuz — Tensión Irán-EE.UU.</div>
+              <div class="sup-detail">21M barriles/día en riesgo</div>
+            </div>
+            <span class="sup-badge orange">ALTO</span>
+          </div>
+          <div class="supply-dis-item medium">
+            <span class="sup-flag">🌾</span>
+            <div>
+              <div class="sup-name">Cereales — Ucrania bloqueada</div>
+              <div class="sup-detail">Exportaciones -35% vs 2021</div>
+            </div>
+            <span class="sup-badge yellow">MEDIO</span>
+          </div>
+          <div class="supply-dis-item medium">
+            <span class="sup-flag">💻</span>
+            <div>
+              <div class="sup-name">Semiconductores — Taiwán</div>
+              <div class="sup-detail">TSMC: 60% chips avanzados globales</div>
+            </div>
+            <span class="sup-badge yellow">MEDIO</span>
+          </div>
+        </div>
+        <div class="commodities-box">
+          <div class="comm-title">COMMODITIES EN RIESGO</div>
+          <div class="comm-grid">
+            <div class="comm-item"><span>🛢</span><span>Petróleo</span><span class="comm-risk red">ALTO</span></div>
+            <div class="comm-item"><span>🌾</span><span>Trigo</span><span class="comm-risk orange">MED</span></div>
+            <div class="comm-item"><span>⚡</span><span>Gas natural</span><span class="comm-risk red">ALTO</span></div>
+            <div class="comm-item"><span>🔋</span><span>Litio</span><span class="comm-risk yellow">BAJO</span></div>
+            <div class="comm-item"><span>💎</span><span>Tierras raras</span><span class="comm-risk orange">MED</span></div>
+            <div class="comm-item"><span>🌽</span><span>Maíz</span><span class="comm-risk yellow">BAJO</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CÁMARAS DE SEGURIDAD PANEL -->
+      <div class="panel-content" id="panel-cameras">
+        <div class="panel-header">
+          <span class="panel-title">CÁMARAS GLOBALES</span>
+          <span class="panel-count live-blink">● EN VIVO</span>
+        </div>
+        <div class="cam-warning">
+          <span>⚠</span> Solo cámaras públicas y legalmente accesibles
+        </div>
+        <div class="cam-filters">
+          <button class="cam-filter active" data-camregion="all" onclick="filterCams('all',this)">Todo</button>
+          <button class="cam-filter" data-camregion="europe" onclick="filterCams('europe',this)">Europa</button>
+          <button class="cam-filter" data-camregion="americas" onclick="filterCams('americas',this)">Américas</button>
+          <button class="cam-filter" data-camregion="asia" onclick="filterCams('asia',this)">Asia</button>
+          <button class="cam-filter" data-camregion="mideast" onclick="filterCams('mideast',this)">M. Oriente</button>
+        </div>
+        <div class="cam-list" id="camList">
+          <!-- Generado por JS -->
+        </div>
+        <div class="cam-sources">
+          <div class="cam-src-title">PLATAFORMAS DE CÁMARAS</div>
+          <a href="https://www.windy.com/webcams" target="_blank" class="cam-src-link">🌐 Windy Webcams — Miles de cámaras</a>
+          <a href="https://www.earthcam.com/world/" target="_blank" class="cam-src-link">📷 EarthCam — Ciudades del mundo</a>
+          <a href="https://deckchair.com/webcams/" target="_blank" class="cam-src-link">🏙 DeckChair — Vistas urbanas</a>
+          <a href="https://www.skylinewebcams.com/" target="_blank" class="cam-src-link">🎥 SkylineWebcams — Skylines live</a>
+        </div>
+      </div>
+
+    </div>
+  </aside>
+
+  <!-- ═══════════════════════════════════════════ MAPA PRINCIPAL -->
+  <main class="map-container">
+    <div id="map"></div>
+
+    <!-- Controles de mapa flotantes -->
+    <div class="map-controls">
+      <button class="map-btn" onclick="map.zoomIn()" title="Acercar">+</button>
+      <button class="map-btn" onclick="map.zoomOut()" title="Alejar">−</button>
+      <button class="map-btn" onclick="resetView()" title="Vista global">⊕</button>
+      <button class="map-btn" id="refreshBtn" onclick="refreshLiveData()" title="Actualizar datos en vivo">↻</button>
+    </div>
+
+    <!-- Selector de mapa base -->
+    <div class="basemap-selector">
+      <button class="basemap-btn active" onclick="setBasemap('dark')" title="Mapa oscuro">◼</button>
+      <button class="basemap-btn" onclick="setBasemap('satellite')" title="Vista satélite">⊞</button>
+      <button class="basemap-btn" onclick="setBasemap('terrain')" title="Mapa de terreno">▲</button>
+    </div>
+
+    <!-- Coordenadas flotantes -->
+    <div class="coords-display" id="coordsDisplay">0.000°N  0.000°E</div>
+
+    <!-- Escala -->
+    <div class="scale-display" id="scaleDisplay">Zoom: 2</div>
+  </main>
+
+  <!-- ═══════════════════════════════════════════ PANEL CANALES EN VIVO -->
+  <div class="news-channels-panel" id="newsChannelsPanel">
+    <div class="ncp-header">
+      <div class="ncp-title-row">
+        <span class="ncp-live-dot"></span>
+        <span class="ncp-title">CANALES EN VIVO</span>
+      </div>
+      <!-- Selector de canales -->
+      <div class="ncp-channel-tabs" id="ncpTabs">
+        <button class="ncp-ch active" data-ch="0" onclick="selectNewsChannel(0,this)">🌍 Al Jazeera</button>
+        <button class="ncp-ch" data-ch="1" onclick="selectNewsChannel(1,this)">🇫🇷 France 24</button>
+        <button class="ncp-ch" data-ch="2" onclick="selectNewsChannel(2,this)">🇩🇪 DW News</button>
+        <button class="ncp-ch" data-ch="3" onclick="selectNewsChannel(3,this)">🇬🇧 Sky News</button>
+        <button class="ncp-ch" data-ch="4" onclick="selectNewsChannel(4,this)">🇹🇷 TRT World</button>
+        <button class="ncp-ch" data-ch="5" onclick="selectNewsChannel(5,this)">🇪🇺 Euronews</button>
+        <button class="ncp-ch" data-ch="6" onclick="selectNewsChannel(6,this)">🇯🇵 NHK World</button>
+      </div>
+      <div class="ncp-controls">
+        <button class="ncp-layout-btn active" title="1 canal" onclick="setNewsLayout(1,this)">▣</button>
+        <button class="ncp-layout-btn" title="2 canales" onclick="setNewsLayout(2,this)">⊞</button>
+        <button class="ncp-layout-btn" title="4 canales" onclick="setNewsLayout(4,this)">⊟</button>
+        <button class="ncp-close-btn" onclick="closeNewsPanel()" title="Cerrar">✕</button>
+      </div>
+    </div>
+    <div class="ncp-grid" id="ncpGrid">
+      <!-- iframes generados por JS -->
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════ PANEL DERECHO (DETALLE) -->
+  <aside class="detail-panel" id="detailPanel">
+    <div class="detail-header">
+      <span class="detail-badge conflict">CONFLICTO</span>
+      <button class="detail-close" onclick="closeDetailPanel()">✕</button>
+    </div>
+    <div class="detail-title">Frente Este - Ucrania</div>
+    <div class="detail-meta">
+      <span>📍 Kharkiv Oblast</span>
+      <span>🕐 Actualizado hace 3 min</span>
+    </div>
+    <div class="detail-section">
+      <div class="detail-section-title">RESUMEN</div>
+      <div class="detail-text">Intensificación de operaciones militares en el sector norte de Kharkiv. Reportes de artillería pesada y movimientos de blindados. ACLED registra 12 eventos en las últimas 24h.</div>
+    </div>
+    <div class="detail-section">
+      <div class="detail-section-title">NIVEL DE AMENAZA</div>
+      <div class="threat-bar">
+        <div class="threat-fill" style="width:85%; background:#ff2d55;"></div>
+      </div>
+      <div class="threat-label">CRÍTICO — 85/100</div>
+    </div>
+    <div class="detail-section">
+      <div class="detail-section-title">NOTICIAS RELACIONADAS</div>
+      <div class="related-news">
+        <div class="news-item">Reuters — Rusia lanza nuevo ofensiva en noreste de Ucrania</div>
+        <div class="news-item">AP — Explosiones reportadas en Kharkiv ciudad</div>
+        <div class="news-item">BBC — Ucrania refuerza defensas en sector norte</div>
+      </div>
+    </div>
+    <div class="detail-section">
+      <button class="ai-btn" onclick="getAIBriefing()">
+        <span>◈</span> Generar Análisis IA
+      </button>
+    </div>
+  </aside>
+
+  <!-- ═══════════════════════════════════════════ DRAWER ALERTAS -->
+  <div class="alert-panel" id="alertPanel">
+    <div class="alert-panel-header">
+      <span>⚠ ALERTAS ACTIVAS</span>
+      <button onclick="toggleAlertPanel()">✕</button>
+    </div>
+    <div class="alert-list">
+      <div class="alert-row critical"><span class="a-dot"></span>CRÍTICO — Ataque con misiles, Ucrania</div>
+      <div class="alert-row critical"><span class="a-dot"></span>CRÍTICO — Tensión naval, Mar del Sur de China</div>
+      <div class="alert-row high"><span class="a-dot"></span>ALTO — Operaciones militares, Sudán</div>
+      <div class="alert-row high"><span class="a-dot"></span>ALTO — Ejercicios navales, Taiwán Estrecho</div>
+      <div class="alert-row medium"><span class="a-dot"></span>MEDIO — Sismo M5.8, Turquía</div>
+      <div class="alert-row medium"><span class="a-dot"></span>MEDIO — Sanciones nuevas, Irán</div>
+      <div class="alert-row low"><span class="a-dot"></span>BAJO — Cierre de espacio aéreo, Bielorrusia</div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════ NEWS TICKER -->
+  <div class="news-ticker">
+    <div class="ticker-label">LIVE</div>
+    <div class="ticker-track">
+      <div class="ticker-content" id="tickerContent">
+        ⚡ Ucrania: ataques reportados en Kharkiv &nbsp;|&nbsp;
+        ⚡ Mar del Sur de China: tensión naval entre China y Filipinas &nbsp;|&nbsp;
+        ⚡ Sudan: combates en Darfur &nbsp;|&nbsp;
+        ⚡ Sismo M5.8 en Turquía, sin víctimas reportadas &nbsp;|&nbsp;
+        ⚡ EE.UU. impone nuevas sanciones a entidades iraníes &nbsp;|&nbsp;
+        ⚡ Taiwán: ejercicios navales de la marina china en el Estrecho &nbsp;|&nbsp;
+        ⚡ Yemen: hutíes atacan buque en el Mar Rojo &nbsp;|&nbsp;
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════ PANEL CÁMARAS EN VIVO -->
+  <div class="camera-viewer-panel" id="cameraViewerPanel">
+
+    <!-- Barra de control superior -->
+    <div class="cvp-header">
+      <div class="cvp-title">
+        <span class="cvp-live-dot"></span>
+        📷 CÁMARAS EN VIVO
+      </div>
+
+      <!-- Controles de layout -->
+      <div class="cvp-controls">
+        <button class="cvp-layout-btn" onclick="setCamLayout(1,this)" title="1 cámara">▣</button>
+        <button class="cvp-layout-btn active" onclick="setCamLayout(4,this)" title="4 cámaras">⊞</button>
+        <button class="cvp-layout-btn" onclick="setCamLayout(6,this)" title="6 cámaras">⊠</button>
+      </div>
+
+      <!-- Filtros de región -->
+      <div class="cvp-region-btns">
+        <button class="cvp-reg active" onclick="loadCamerasInViewer('all',this)">Todo</button>
+        <button class="cvp-reg" onclick="loadCamerasInViewer('europe',this)">🌍 Europa</button>
+        <button class="cvp-reg" onclick="loadCamerasInViewer('americas',this)">🌎 Américas</button>
+        <button class="cvp-reg" onclick="loadCamerasInViewer('asia',this)">🌏 Asia</button>
+        <button class="cvp-reg" onclick="loadCamerasInViewer('mideast',this)">🕌 M.Oriente</button>
+      </div>
+
+      <button class="cvp-close" onclick="closeCameraPanel()" title="Cerrar panel cámaras">✕</button>
+    </div>
+
+    <!-- Manija de resize (arrastrar para cambiar altura) -->
+    <div class="cvp-resize-handle" id="cvpResizeHandle" title="Arrastrar para redimensionar">
+      <div class="cvp-handle-grip"></div>
+    </div>
+
+    <!-- Grid de cámaras embebidas -->
+    <div class="cvp-grid" id="cvpGrid">
+      <!-- Generado por JS — iframes de YouTube Live -->
+    </div>
+
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="app.js?v=2"></script>
+</body>
+</html>
